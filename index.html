@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Question for You ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            overflow: hidden; /* Prevent scrolling from floating hearts */
+        }
+
+        /* Floating Hearts Animation Background */
+        .bg-heart {
+            position: absolute;
+            top: -10%;
+            color: #ffb6c1;
+            opacity: 0.6;
+            z-index: -1;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Button transition for smooth movement */
+        #noBtn {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        /* Pulse animation for the Yes button */
+        @keyframes pulse-heart {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .btn-pulse {
+            animation: pulse-heart 2s infinite;
+        }
+
+        .hidden-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .visible-content {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-pink-50 h-screen flex flex-col items-center justify-center relative select-none">
+
+    <!-- Container -->
+    <div class="bg-white/80 backdrop-blur-sm p-8 rounded-3xl shadow-xl max-w-md w-[90%] text-center border-4 border-white relative z-10">
+        
+        <!-- Question Section -->
+        <div id="question-box">
+            <div class="mb-6">
+                <img src="https://api.iconify.design/noto:heart-with-arrow.svg" alt="Heart" class="w-24 h-24 mx-auto animate-bounce">
+            </div>
+            
+            <h1 class="text-3xl md:text-4xl font-bold text-red-500 mb-4 leading-tight">
+                Will you be my Valentine? 
+            </h1>
+            
+            <p class="text-lg text-gray-600 mb-8 font-medium">
+                And come meet me for the long weekend? <br>
+                Pretty please? 🥺
+            </p>
+
+            <div class="flex flex-col md:flex-row justify-center gap-4 items-center w-full">
+                <button onclick="acceptLove()" class="btn-pulse bg-red-500 hover:bg-red-600 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:-translate-y-1 hover:shadow-xl w-full md:w-auto">
+                    YES! 💖
+                </button>
+                
+                <button id="maybeBtn" onclick="shrinkMaybe()" class="bg-yellow-400 text-white text-xl font-bold py-3 px-8 rounded-full hover:bg-yellow-500 shadow-lg w-full md:w-auto transition-transform duration-200">
+                    Maybe 🤔
+                </button>
+
+                <button id="noBtn" onmouseover="moveButton()" onclick="moveButton()" ontouchstart="moveButton()" class="bg-gray-200 text-gray-500 text-xl font-bold py-3 px-8 rounded-full hover:bg-gray-300 w-full md:w-auto">
+                    No 🙈
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Section (Hidden initially) -->
+        <div id="success-box" class="hidden-content">
+            <div class="mb-4">
+                <img src="https://api.iconify.design/noto:kiss-mark.svg" alt="Kiss" class="w-24 h-24 mx-auto animate-pulse">
+            </div>
+            <h2 class="text-3xl font-bold text-pink-600 mb-4">YAAAAAY! 🎉</h2>
+            <p class="text-xl text-gray-700">
+                It's a date! Can't wait to see you! <br>
+                Pack your bags! 🎒✈️
+            </p>
+            <p class="mt-6 text-sm text-gray-400">Screenshot this and send it to me! 📸</p>
+        </div>
+
+    </div>
+
+    <!-- Background Audio (Optional: You can add an MP3 link here if you want music) -->
+    <!-- <audio id="bgMusic" loop>
+        <source src="your-music-link.mp3" type="audio/mpeg">
+    </audio> -->
+
+    <script>
+        // Generate floating hearts background
+        function createHearts() {
+            const heartContainer = document.body;
+            const heartSymbols = ['❤️', '💖', '💕', '🥰', '🌹'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('bg-heart');
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                
+                // Randomize position and animation properties
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's'; 
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                
+                heartContainer.appendChild(heart);
+
+                // Remove heart after animation
+                setTimeout(() => {
+                    heart.remove();
+                }, 7000);
+            }, 300);
+        }
+
+        createHearts();
+
+        // Make the "Maybe" button shrink
+        let maybeScale = 1;
+        function shrinkMaybe() {
+            const btn = document.getElementById('maybeBtn');
+            maybeScale = maybeScale * 0.8;
+            
+            if(maybeScale < 0.2) {
+                // If it gets too small, hide it completely to avoid clutter
+                btn.style.display = 'none';
+            } else {
+                btn.style.transform = `scale(${maybeScale})`;
+            }
+        }
+
+        // Make the "No" button run away
+        function moveButton() {
+            const btn = document.getElementById('noBtn');
+            const container = document.querySelector('.bg-white'); // Keep it somewhat near or outside container
+            
+            // Calculate random position within the viewport
+            // We use fixed positioning to break it out of the flex layout
+            const newX = Math.random() * (window.innerWidth - btn.offsetWidth - 40);
+            const newY = Math.random() * (window.innerHeight - btn.offsetHeight - 40);
+
+            btn.style.position = 'fixed';
+            btn.style.left = newX + 'px';
+            btn.style.top = newY + 'px';
+            btn.style.zIndex = '50'; // Ensure it stays on top
+        }
+
+        // Handle the "Yes" click
+        function acceptLove() {
+            const questionBox = document.getElementById('question-box');
+            const successBox = document.getElementById('success-box');
+
+            questionBox.style.display = 'none';
+            successBox.classList.add('visible-content');
+            
+            // Explosion of hearts
+            for(let i = 0; i < 50; i++) {
+                createExplosionHeart();
+            }
+        }
+
+        function createExplosionHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '💖';
+            heart.style.position = 'fixed';
+            heart.style.left = '50%';
+            heart.style.top = '50%';
+            heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            heart.style.transform = `translate(-50%, -50%)`;
+            heart.style.transition = 'all 1s ease-out';
+            heart.style.zIndex = '100';
+            
+            document.body.appendChild(heart);
+
+            // Animate outwards
+            setTimeout(() => {
+                const x = (Math.random() - 0.5) * window.innerWidth;
+                const y = (Math.random() - 0.5) * window.innerHeight;
+                heart.style.transform = `translate(${x}px, ${y}px) scale(0)`;
+                heart.style.opacity = '0';
+            }, 50);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 1050);
+        }
+    </script>
+</body>
+</html>
